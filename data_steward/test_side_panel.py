@@ -119,7 +119,8 @@ class TestSave(DataStewardIntegrationTestCase):
 
 class TestComments(DataStewardIntegrationTestCase):
 	def test_get_only(self):
-		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[get_comments], ["GET"])
+		# Frappe also allows QUERY (RFC 10008, a safe method) on every GET endpoint.
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[get_comments], ("GET", "QUERY"))
 
 	def test_returns_the_documents_comments(self):
 		je = make_journal_entry(submit=False)
@@ -128,8 +129,9 @@ class TestComments(DataStewardIntegrationTestCase):
 		comments = get_comments("Journal Entry", je.name)
 
 		self.assertEqual(len(comments), 1)
-		self.assertEqual(comments[0].comment_type, "Comment")
-		self.assertIn("a note from the side panel", comments[0].content)
+		# A `PanelComment` is a plain dict: the panel receives it as JSON.
+		self.assertEqual(comments[0]["comment_type"], "Comment")
+		self.assertIn("a note from the side panel", comments[0]["content"])
 
 	def test_needs_read_permission(self):
 		je = make_journal_entry(submit=False)
