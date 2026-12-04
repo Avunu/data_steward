@@ -35,7 +35,8 @@ class TestPreview(DataStewardIntegrationTestCase):
 		self.assertEqual(
 			overrides["frappe.desk.doc_preview.get_preview"][-1], "data_steward.side_panel.get_preview"
 		)
-		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[get_preview], ["GET"])
+		# Frappe also allows QUERY (RFC 10008, a safe method) on every GET endpoint.
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[get_preview], ("GET", "QUERY"))
 
 	def test_adds_write_permlevels_to_core_preview(self):
 		je = make_journal_entry(submit=False)
@@ -65,7 +66,7 @@ class TestPreview(DataStewardIntegrationTestCase):
 
 class TestSave(DataStewardIntegrationTestCase):
 	def test_post_only(self):
-		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[save], ["POST"])
+		self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[save], ("POST",))
 
 	def test_saves_the_given_fields_and_returns_the_new_preview(self):
 		je = make_journal_entry(submit=False)

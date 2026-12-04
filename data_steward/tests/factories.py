@@ -155,6 +155,10 @@ def make_bank_account(name: str = f"{PREFIX} Checking") -> Any:
 
 def make_bank_transaction(*, date: str = "2020-01-01", deposit: float = 100, **fields: Any) -> Any:
 	bank_account = fields.pop("bank_account", None) or make_bank_account().name
+	# ERPNext refuses a Bank Transaction whose currency differs from its GL account's, and the
+	# test company's currency is not always USD, so take the currency from the account.
+	gl_account = frappe.db.get_value("Bank Account", bank_account, "account")
+	currency = frappe.db.get_value("Account", gl_account, "account_currency")
 	return _insert(
 		frappe.get_doc(
 			{
@@ -162,7 +166,7 @@ def make_bank_transaction(*, date: str = "2020-01-01", deposit: float = 100, **f
 				"date": date,
 				"bank_account": bank_account,
 				"deposit": deposit,
-				"currency": "USD",
+				"currency": currency,
 				**fields,
 			}
 		)
