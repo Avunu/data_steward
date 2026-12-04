@@ -61,7 +61,7 @@ class TestPostOnly(DataStewardIntegrationTestCase):
 			merge_files,
 		):
 			with self.subTest(endpoint=fn.__name__):
-				self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[fn], ["POST"])
+				self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[fn], ("POST",))
 
 
 class TestErrorsReachTheCallerAndRollBack(DataStewardIntegrationTestCase):
