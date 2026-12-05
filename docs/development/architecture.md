@@ -6,7 +6,7 @@ order: 10
 updated: 2026-11-07
 ---
 
-Data Steward is one module, Data Steward, with one DocType, a desk bundle, four form scripts, a list script and eight endpoints, one of which replaces Frappe's side panel preview. It has no `doc_events`, no scheduled jobs, no server-side class overrides and no patches. Everything it changes, it changes when a user clicks a button.
+Data Steward is one module, Data Steward, with one DocType, a desk bundle, four form scripts, a list script and nine endpoints, one of which replaces Frappe's side panel preview. It has no `doc_events`, no scheduled jobs, no server-side class overrides and no patches. Everything it changes, it changes when a user clicks a button.
 
 ## The capability gate
 
@@ -88,6 +88,8 @@ Frappe's side panel (`frappe/public/js/frappe/ui/side_panel.js`, Frappe 16.50+) 
 **Dirty state.** Each control's `set_model_value` is wrapped to note the fieldname and refresh dependencies. `get_changes()` compares those fields with the loaded document (a cleared field matches a null one, numbers compare as numbers), so a Select that corrects its own value while it renders does not count as a change unless the value really differs.
 
 **Saving.** `save()` blurs the focused input, waits as `frappe.app.trigger_primary_action` does and then for the Link checks that blur started, and posts the changed fields with the copy's `modified` to `data_steward.side_panel.save`. That endpoint refuses any key that is not a plain meta field (standard fields such as `docstatus` are not meta fields; tables and layout fields are `no_value_fields`), updates the document, sets `modified` to the copy's so `check_if_latest` refuses a stale copy as it does for the form, and saves it. It returns the new preview, which replaces the cached one.
+
+**Comments.** Each editor ends with a `Comments` block: the form footer needs a frm, so it is rebuilt from the pieces that do not. The `Comment` control is the box, `frappe.desk.form.utils.add_comment` (which checks read permission) stores a comment, and the list comes from `data_steward.side_panel.get_comments` (GET, read permission), rendered with Frappe's `timeline_message_box` template inside the form's timeline markup. The list reloads whenever the editor loads a document and after a comment is added; a response for a document the panel has moved off is dropped. Comments are not part of the dirty state.
 
 **Permissions.** `data_steward.side_panel.get_preview` replaces `frappe.desk.doc_preview.get_preview` through `override_whitelisted_methods`. It calls Frappe's function and adds `write_permlevels`: none on a cancelled document or without write permission (`Document.has_permission`, so shares, user permissions and `has_permission` hooks count), none on a submitted one without submit permission (an update after submit checks it), otherwise `get_permlevel_access("write")`, the levels `validate_higher_perm_levels` lets a save change.
 
