@@ -3,7 +3,7 @@ title: Edit in the side panel
 description: Change a document in the desk's side panel and save it there, under the same field rules and permissions as its form.
 nav_title: Side panel
 order: 6
-updated: 2026-11-02
+updated: 2026-12-02
 ---
 
 Frappe 16.50 added a side panel to the desk: click a Link cell in a report view or a query report and the linked document opens in a drawer on the right, without leaving the report. Frappe shows the document there read-only. With Data Steward installed, you can change it in the panel and save it there.
@@ -21,6 +21,10 @@ Frappe 16.50 added a side panel to the desk: click a Link cell in a report view 
 3. Click **Save**, or press **Ctrl+S** (**Cmd+S** on a Mac) while the panel has the focus.
 
 Only the fields you changed are sent. The server saves the document the normal way, so its validation, its hooks and its version history run as they do for the form. The panel then shows the document as it was saved, including any values the server set, and **Saved** appears at the bottom of the screen.
+
+## Comments
+
+Under the fields, the panel shows the document's comments, newest first, with a box to add one, as at the bottom of the form. Type a comment and click **Comment** (or press **Ctrl+Enter**). Anyone who can read the document can comment on it, whatever the document's state, so a comment never counts as an unsaved change. Only comments show here; the form's timeline also lists versions, emails and assignments, which the panel leaves to the form.
 
 ## Which fields you can change
 

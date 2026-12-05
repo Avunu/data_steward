@@ -11,6 +11,10 @@
 // document, and Save sends only the changed fields, with the copy's `modified`, to
 // data_steward.side_panel.save.
 //
+// The comments under the fields are the form's own pieces too, without its footer (which needs a
+// frm): the Comment control, the timeline's markup and frappe.desk.form.utils.add_comment, with
+// the list from data_steward.side_panel.get_comments.
+//
 // Without a frm there are no form scripts: their link filters, fetches and recalculations do not
 // run, and the server's validation is what checks a change. Child tables stay read-only.
 
@@ -44,6 +48,11 @@
  *   __data_steward_editable?: boolean,
  * }} EditableSidePanel
  */
+
+// Frappe's global (public/js/frappe/utils/common.js), which frappe-types does not declare.
+/** @param {string} html */
+const strip_html = (html) =>
+	/** @type {(html: string) => string} */ (Reflect.get(globalThis, "strip_html"))(html);
 
 const TABLE_FIELDTYPES = new Set(["Table", "Table MultiSelect"]);
 // The form hides a read-only field without a value, except these (BaseControl.get_status).
@@ -119,6 +128,117 @@ function evaluate_condition(expression, doc) {
 	return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
 
+/**
+ * @typedef {{ name: string, owner: string, creation: string, content: string, comment_type: string }} PanelComment
+ */
+
+/**
+ * The Comment control: a Text Editor with a submit callback.
+ * @typedef {BaseControl & { enable(): void, disable(): void }} CommentBox
+ */
+
+/** The comments under a document's fields: a comment box and the timeline of what was said. */
+class Comments {
+	/** @param {Editor} editor */
+	constructor(editor) {
+		this.editor = editor;
+		/** The document whose comments are shown, as "doctype/name"; a late response for another is dropped. */
+		this.target = "";
+
+		this.$section = $('<div class="side-panel-comments"></div>').appendTo(editor.$wrapper);
+		const $box = $('<div class="comment-box"></div>').appendTo(this.$section);
+		this.$items = $('<div class="new-timeline"><div class="timeline-items"></div></div>')
+			.appendTo(this.$section)
+			.find(".timeline-items");
+
+		this.box = /** @type {CommentBox} */ (
+			frappe.ui.form.make_control({
+				parent: $box,
+				render_input: true,
+				only_input: true,
+				enable_mentions: true,
+				df: { fieldtype: "Comment", fieldname: "comment" },
+				on_submit: (/** @type {string} */ comment) => this.add(comment),
+			})
+		);
+	}
+
+	/**
+	 * @param {string} doctype
+	 * @param {string} name
+	 */
+	load(doctype, name) {
+		const target = `${doctype}/${name}`;
+		if (target !== this.target) {
+			this.target = target;
+			this.$items.empty();
+			this.box.set_value("");
+		}
+		return this.refresh();
+	}
+
+	async refresh() {
+		const target = this.target;
+		const [doctype, ...rest] = target.split("/");
+		/** @type {PanelComment[]} */
+		let comments = [];
+		try {
+			comments = await frappe.xcall("data_steward.side_panel.get_comments", {
+				doctype,
+				name: rest.join("/"),
+			});
+		} catch {
+			// frappe.call has shown the server's message; the document itself is still editable.
+		}
+		if (target !== this.target) return;
+		this.render(comments);
+	}
+
+	/** @param {PanelComment[]} comments */
+	render(comments) {
+		this.$items.empty();
+		const newest_first = [...comments].sort(
+			(a, b) => new Date(b.creation).getTime() - new Date(a.creation).getTime(),
+		);
+		for (const comment of newest_first) {
+			const doc = { ...comment, content: frappe.dom.remove_script_and_style(comment.content) };
+			const $item = $('<div class="timeline-item"></div>').attr({
+				"data-doctype": "Comment",
+				"data-name": comment.name,
+				"data-timestamp": comment.creation,
+			});
+			$item.append(`<div class="timeline-badge">${frappe.utils.icon("message-circle", "sm")}</div>`);
+			$('<div class="timeline-content frappe-card"></div>')
+				.append(frappe.render_template("timeline_message_box", { doc }))
+				.appendTo($item);
+			this.$items.append($item);
+		}
+	}
+
+	/** @param {string} comment */
+	async add(comment) {
+		if (strip_html(comment).trim() === "" && !comment.includes("img")) return;
+		const [doctype, ...rest] = this.target.split("/");
+		this.box.disable();
+		try {
+			await frappe.xcall("frappe.desk.form.utils.add_comment", {
+				reference_doctype: doctype,
+				reference_name: rest.join("/"),
+				content: comment,
+				comment_email: frappe.session.user,
+				comment_by: frappe.session.user_fullname,
+			});
+			this.box.set_value("");
+			frappe.utils.play_sound("click");
+			await this.refresh();
+		} catch {
+			// frappe.call has shown the server's message; the comment stays in the box.
+		} finally {
+			this.box.enable();
+		}
+	}
+}
+
 /** One Layout per doctype, like the panel's own; `load` points it at a document. */
 class Editor {
 	/**
@@ -152,6 +272,7 @@ class Editor {
 		for (const field of this.layout.fields_list) {
 			if (field instanceof frappe.ui.form.Control) this.setup_control(field);
 		}
+		this.comments = new Comments(this);
 	}
 
 	setup_layout() {
@@ -254,6 +375,7 @@ class Editor {
 		layout.refresh(doc);
 		// refresh() rebuilds grid_rows, so the rows to bind only exist now.
 		this.panel.make_rows_openable(layout);
+		this.comments.load(this.doctype, String(doc.name));
 	}
 
 	/** The fields that differ from the loaded document, by fieldname. */

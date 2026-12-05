@@ -10,15 +10,26 @@ fields through a normal `Document.save`.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import frappe
+import frappe.desk.form.load
 from frappe import _
 from frappe.desk import doc_preview
 from frappe.model import no_value_fields
 
 if TYPE_CHECKING:
 	from frappe.model.document import Document
+
+
+class PanelComment(TypedDict):
+	"""A comment as the side panel renders it (`PanelComment` in `side_panel.js`)."""
+
+	name: str
+	owner: str
+	creation: str
+	content: str
+	comment_type: str
 
 
 def get_write_permlevels(doc: Document) -> list[int]:
@@ -40,6 +51,25 @@ def get_preview(doctype: str, name: str) -> dict[str, Any]:
 	preview = doc_preview.get_preview(doctype, name)
 	preview["write_permlevels"] = get_write_permlevels(frappe.get_doc(doctype, name))
 	return preview
+
+
+@frappe.whitelist(methods=["GET"])
+def get_comments(doctype: str, name: str) -> list[PanelComment]:
+	"""The comments on a document, as its form's timeline shows them, for the side panel.
+
+	Frappe's preview carries none. Reading them takes read permission on the document, which
+	`frappe.get_doc(...).check_permission` enforces the way `get_preview` does."""
+	frappe.get_doc(doctype, name).check_permission("read")
+	return [
+		PanelComment(
+			name=str(comment.name),
+			owner=str(comment.owner),
+			creation=str(comment.creation),
+			content=str(comment.content),
+			comment_type=str(comment.comment_type),
+		)
+		for comment in frappe.desk.form.load.get_comments(doctype, name)
+	]
 
 
 @frappe.whitelist(methods=["POST"])
