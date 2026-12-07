@@ -1,5 +1,12 @@
 # Changelog
 
+## [16.4.0](https://github.com/Avunu/data_steward/compare/v16.3.0...v16.4.0) (2026-12-07)
+
+
+### Features
+
+* show and add comments in the editable side panel ([#111](https://github.com/Avunu/data_steward/issues/111)) ([32f6374](https://github.com/Avunu/data_steward/commit/32f6374f6a17938642d814b180e1afecc1cfc68e))
+
 ## [16.3.0](https://github.com/Avunu/data_steward/compare/v16.2.0...v16.3.0) (2026-11-07)
 
 
