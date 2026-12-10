@@ -10,7 +10,7 @@ This page is for people changing the app. [How it works](architecture.md) explai
 
 ## Set up
 
-The repository is a frappe-nix app. `nix develop --no-pure-eval` (or `direnv allow`) gives you Python, Node, pnpm, the git hooks and a dev bench with Frappe and ERPNext in `.frappe-nix/bench`. Outside the dev shell, the prerequisites are Node and pnpm; `corepack enable` installs the pnpm version named in `package.json`.
+The repository is a frappe-nix app. `nix develop --no-pure-eval` (or `direnv allow`) gives you Python, Node, pnpm, the git hooks and a dev bench with Frappe and ERPNext in `.frappe-nix/bench`. Outside the dev shell, the prerequisites are Node 24 or later and pnpm. Install the version pinned in `package.json` with `npm install --global pnpm@10.34.9`. Corepack is not bundled with newer Node releases, such as the Node 26 build on some machines, so `corepack enable` may not be available.
 
 ```bash
 nix develop --no-pure-eval
