@@ -13,8 +13,8 @@
 		"typecheck": "tsc --build tsconfig.json",
 		"lint:py": "uv run --frozen --project tools ruff check . && uv run --frozen --project tools ruff format --check .",
 		"typecheck:py": "uv run --frozen --project tools ty check --python \"${FRAPPE_BENCH_ROOT:-.frappe-nix/bench}/env\"",
-		"check": "yarn -s format:check && yarn -s lint && yarn -s typecheck",
-		"upgrade": "npx npm-check-updates -u && yarn install && yarn audit"
+		"check": "pnpm run -s format:check && pnpm run -s lint && pnpm run -s typecheck",
+		"upgrade": "npx npm-check-updates -u && pnpm install && pnpm audit"
 	},
 	"devDependencies": {
 		"@types/node": "^26.6.11",
@@ -26,7 +26,7 @@
 	"engines": {
 		"node": ">=24"
 	},
-	"packageManager": "yarn@1.22.22",
+	"packageManager": "pnpm@10.34.9",
 	"frappe": {
 		"major": "16",
 		"branch": "version-16"

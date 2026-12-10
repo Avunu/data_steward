@@ -10,7 +10,7 @@ This page is for people changing the app. [How it works](architecture.md) explai
 
 ## Set up
 
-The repository is a frappe-nix app. `nix develop --no-pure-eval` (or `direnv allow`) gives you Python, Node, yarn, the git hooks and a dev bench with Frappe and ERPNext in `.frappe-nix/bench`.
+The repository is a frappe-nix app. `nix develop --no-pure-eval` (or `direnv allow`) gives you Python, Node, pnpm, the git hooks and a dev bench with Frappe and ERPNext in `.frappe-nix/bench`. Outside the dev shell, the prerequisites are Node and pnpm; `corepack enable` installs the pnpm version named in `package.json`.
 
 ```bash
 nix develop --no-pure-eval
@@ -25,8 +25,8 @@ Run these inside the dev shell, from the repository root.
 | Command                                           | What it does                                                                                          |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `prek run --all-files`                            | Runs the git hooks CI runs: ruff, oxlint, oxfmt, Frappe's `test_utils` hooks and the rest             |
-| `yarn typecheck`                                  | Type-checks the desk scripts and the screenshot spec with TypeScript                                  |
-| `yarn typecheck:py`                               | Runs ty on the Python code against the dev bench                                                      |
+| `pnpm run typecheck`                              | Type-checks the desk scripts and the screenshot spec with TypeScript                                  |
+| `pnpm run typecheck:py`                           | Runs ty on the Python code against the dev bench                                                      |
 | `frappe-test --reuse-site`                        | Runs the tests on the dev site, with the coverage gate                                                |
 | `frappe-shots`                                    | Rebuilds the demo site from `data_steward/demo.py` and retakes the screenshots in `docs/screenshots/` |
 | `nix run --no-pure-eval .#frappe-init -- --check` | Checks that the files frappe-nix manages are unchanged                                                |
@@ -55,7 +55,7 @@ data_steward/
     item.js, payment_entry.js, journal_entry.js, file.js   the form scripts
     file_list.js                 the File list script: Merge Files
   tests/                         the shared test case, factories, install and demo tests
-types/                           DocType types and the app's desk globals, for yarn typecheck
+types/                           DocType types and the app's desk globals, for pnpm run typecheck
 marketplace/                     the marketplace listing and the screenshot spec
 ```
 
@@ -72,7 +72,7 @@ bench --site <TEST_SITE> set-config allow_tests true
 bench --site <TEST_SITE> run-tests --app data_steward
 ```
 
-There are no JavaScript unit tests. `yarn typecheck` and the oxlint and oxfmt hooks are the front-end gates.
+There are no JavaScript unit tests. `pnpm run typecheck` and the oxlint and oxfmt hooks are the front-end gates.
 
 ## Continuous integration and releases
 
