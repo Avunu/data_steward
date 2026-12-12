@@ -1,5 +1,13 @@
 # Changelog
 
+## [16.4.1](https://github.com/Avunu/data_steward/compare/v16.4.0...v16.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([8715f5b](https://github.com/Avunu/data_steward/commit/8715f5bd1c8f55e2c9125518c5f9dc67ffcbe597))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.4.1 to 0.4.2 in the actions group ([#116](https://github.com/Avunu/data_steward/issues/116)) ([8715f5b](https://github.com/Avunu/data_steward/commit/8715f5bd1c8f55e2c9125518c5f9dc67ffcbe597))
+
 ## [16.4.0](https://github.com/Avunu/data_steward/compare/v16.3.0...v16.4.0) (2026-12-07)
 
 
