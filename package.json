@@ -17,7 +17,7 @@
 		"upgrade": "npx npm-check-updates -u && yarn install && yarn audit"
 	},
 	"devDependencies": {
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"frappe-types": "^16.8.0",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.97.0",
