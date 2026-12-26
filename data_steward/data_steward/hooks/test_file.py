@@ -443,6 +443,28 @@ class TestMergeFiles(DataStewardIntegrationTestCase):
 		self.assertFalse(os.path.exists(path))
 		self.assertTrue(os.path.exists(kept.get_full_path()))
 
+	def test_content_that_is_a_blob_is_left_to_frappe(self):
+		"""A blob keeps its old path as key, and may serve a row with another URL."""
+		kept, merged = make_file(), make_file()
+		path = merged.get_full_path()
+		frappe.get_doc(
+			{
+				"doctype": "File Blob",
+				"key": os.path.basename(path),
+				"checksum": frappe.generate_hash(),
+				"driver": "local",
+				"is_private": merged.is_private,
+				"status": "Ready",
+			}
+		).insert(ignore_permissions=True)
+
+		with self.capability_enabled("file_merge"):
+			merge_files(kept.name, [merged.name])
+		_commit()
+
+		self.assertFalse(frappe.db.exists("File", merged.name))
+		self.assertTrue(os.path.exists(path))
+
 	def test_thumbnail_is_deleted_unless_used(self):
 		kept, merged, other = make_file(), make_file(), make_file()
 		thumbnail = f"/files/_ds_test_thumb_{frappe.generate_hash(length=8)}.png"

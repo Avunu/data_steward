@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 import frappe
 from frappe import _
 from frappe.core.doctype.file.utils import delete_file
+from frappe.storage.backfill import locate
 from frappe.utils import now_datetime
 
 if TYPE_CHECKING:
@@ -301,6 +302,16 @@ def _deletable_local_url(url: str | None) -> bool:
 	return False
 
 
+def _is_a_blob(url: str) -> bool:
+	"""Whether Frappe's file storage (`storage_v2`) holds this local file as a
+	File Blob. A blob can serve rows with other URLs, and Frappe's own garbage
+	collection removes it once none is left, so the file is never removed here."""
+	if not (located := locate(url)):
+		return False
+	is_private, key = located
+	return bool(frappe.db.exists("File Blob", {"driver": "local", "key": key, "is_private": int(is_private)}))
+
+
 def _remove_local(leftover: Leftover) -> None:
 	file_url = leftover.file_url
 	thumbnail_url = leftover.thumbnail_url
@@ -311,7 +322,7 @@ def _remove_local(leftover: Leftover) -> None:
 	# Frappe's own removal from the site's files, which every storage hook falls
 	# back on for a local file. Only what no row uses is passed to it.
 	for url in (file_url, thumbnail_url):
-		if url:
+		if url and not _is_a_blob(url):
 			delete_file(url)
 
 
