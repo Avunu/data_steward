@@ -1,5 +1,16 @@
 # Changelog
 
+## [16.4.1](https://github.com/Avunu/data_steward/compare/v16.4.0...v16.4.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([9ed8cf7](https://github.com/Avunu/data_steward/commit/9ed8cf7169691abb0d15d768fd6227e6709b4936))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([8715f5b](https://github.com/Avunu/data_steward/commit/8715f5bd1c8f55e2c9125518c5f9dc67ffcbe597))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.4.1 to 0.4.2 in the actions group ([#116](https://github.com/Avunu/data_steward/issues/116)) ([8715f5b](https://github.com/Avunu/data_steward/commit/8715f5bd1c8f55e2c9125518c5f9dc67ffcbe597))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.4.2 to 0.6.0 in the actions group ([#134](https://github.com/Avunu/data_steward/issues/134)) ([9ed8cf7](https://github.com/Avunu/data_steward/commit/9ed8cf7169691abb0d15d768fd6227e6709b4936))
+* stop relying on File internals and strict types Frappe 17 changes ([#141](https://github.com/Avunu/data_steward/issues/141)) ([1a8b9a8](https://github.com/Avunu/data_steward/commit/1a8b9a8a49a5349d6039e7673928628d08b9a973))
+
 ## [16.4.0](https://github.com/Avunu/data_steward/compare/v16.3.0...v16.4.0) (2026-12-07)
 
 
