@@ -3,13 +3,9 @@
 
 import frappe
 
-from data_steward.data_steward.doctype.data_steward_settings.data_steward_settings import (
-	capability_name,
-)
-
 
 @frappe.whitelist()
-def assert_capability(capability: capability_name) -> None:
+def assert_capability(capability: str) -> None:
 	from data_steward.data_steward.doctype.data_steward_settings.data_steward_settings import (
 		assert_capability as _assert_capability,
 	)
@@ -18,7 +14,7 @@ def assert_capability(capability: capability_name) -> None:
 
 
 @frappe.whitelist()
-def check_capability(capability: capability_name) -> bool:
+def check_capability(capability: str) -> bool:
 	from data_steward.data_steward.doctype.data_steward_settings.data_steward_settings import (
 		check_capability as _check_capability,
 	)
