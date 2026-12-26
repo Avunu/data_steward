@@ -1,20 +1,11 @@
 # Copyright (c) 2026, Avunu LLC and contributors
 # For license information, please see license.txt
 
-from typing import Literal, cast
+from typing import cast
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
-
-capability_name = Literal[
-	"global_bulk_merge",
-	"item_convert_to_variant",
-	"file_merge",
-	"payment_entry_set_clearance_date",
-	"journal_entry_manually_clear",
-	"journal_entry_remove_clearance",
-]
 
 capabilities = {
 	"global_bulk_merge": "Bulk Merge",
@@ -45,12 +36,13 @@ class DataStewardSettings(Document):
 
 
 @frappe.whitelist()
-def assert_capability(capability: capability_name) -> None:
+def assert_capability(capability: str) -> None:
 	"""
 	Check if a Data Steward capability is enabled prior to exposing or using it.
 
-	:param capability: The capability to check.
-	:type capability: capability_names
+	:param capability: The capability to check, a key of `capabilities`. Not a `Literal` type:
+		Frappe checks a whitelisted method's types, and an unknown name has its own answer here.
+	:type capability: str
 	:raises frappe.PermissionError: If the capability is not enabled.
 	:raises frappe.DoesNotExistError: If the Data Steward Settings document does not exist.
 	:raises frappe.ValidationError: If the capability is not recognized.
@@ -76,12 +68,13 @@ def assert_capability(capability: capability_name) -> None:
 
 
 @frappe.whitelist()
-def check_capability(capability: capability_name) -> bool:
+def check_capability(capability: str) -> bool:
 	"""
 	Check if a Data Steward capability is enabled without throwing errors.
 
-	:param capability: The capability to check.
-	:type capability: capability_names
+	:param capability: The capability to check, a key of `capabilities`. Not a `Literal` type:
+		Frappe checks a whitelisted method's types, and an unknown name has its own answer here.
+	:type capability: str
 	:returns: True if the capability is enabled, False otherwise.
 	:rtype: bool
 	"""
