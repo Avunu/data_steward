@@ -3268,6 +3268,8 @@ declare global {
 			budget_amount?: number | null;
 			/** Revision Of · Data */
 			revision_of?: string | null;
+			/** Commitment Version · Int */
+			commitment_version?: number | null;
 			/** Distribute Equally · Check */
 			distribute_equally?: 0 | 1;
 			/** From Fiscal Year · Link → Fiscal Year */
@@ -5794,8 +5796,6 @@ declare global {
 			company?: string | null;
 			/** Finance Book · Link → Finance Book */
 			finance_book?: string | null;
-			/** To Rename · Check */
-			to_rename?: 0 | 1;
 			/** Due Date · Date */
 			due_date?: string | null;
 			/** Is Cancelled · Check */
@@ -6266,7 +6266,7 @@ declare global {
 			weight_uom?: string | null;
 			/** Reorder level based on Warehouse · Table → Item Reorder */
 			reorder_levels: FrappeChildRow<"Item Reorder">[];
-			/** Table → UOM Conversion Detail */
+			/** UOMs · Table → UOM Conversion Detail */
 			uoms: FrappeChildRow<"UOM Conversion Detail">[];
 			/** Has Batch No · Check */
 			has_batch_no?: 0 | 1;
@@ -7994,6 +7994,8 @@ declare global {
 			overproduction_percentage_for_sales_order?: number | null;
 			/** Overproduction Percentage For Work Order · Percent */
 			overproduction_percentage_for_work_order?: number | null;
+			/** Complete Work Order Based On · Select */
+			complete_work_order_based_on?: "Manufactured Qty + Process Loss Qty" | "Manufactured Qty" | "" | null;
 			/** Backflush Raw Materials Based On · Select */
 			backflush_raw_materials_based_on?: "BOM" | "Material Transferred for Manufacture" | "" | null;
 			/** Allow Continuous Material Consumption · Check */
@@ -13264,6 +13266,8 @@ declare global {
 			set_by_item_tax_template?: 0 | 1;
 			/** Don't Recompute Tax · Check */
 			dont_recompute_tax?: 0 | 1;
+			/** Allocate by Item-wise Tax · Check */
+			allocate_by_item_wise_tax?: 0 | 1;
 		}
 
 		/**
@@ -16600,8 +16604,6 @@ declare global {
 			fiscal_year?: string | null;
 			/** Is Cancelled · Check */
 			is_cancelled?: 0 | 1;
-			/** To Rename · Check */
-			to_rename?: 0 | 1;
 			/** Dependant SLE Voucher Detail No · Data */
 			dependant_sle_voucher_detail_no?: string | null;
 			/** Recalculate Incoming/Outgoing Rate · Check */
@@ -19510,6 +19512,8 @@ declare global {
 			process_loss_qty?: number | null;
 			/** Produce Item per Operation · Check */
 			track_semi_finished_goods?: 0 | 1;
+			/** Complete Work Order Based On · Select */
+			complete_work_order_based_on?: "Manufactured Qty + Process Loss Qty" | "Manufactured Qty" | "" | null;
 			/** Reserve Stock · Check */
 			reserve_stock?: 0 | 1;
 			/** Disassembled Qty · Float */
