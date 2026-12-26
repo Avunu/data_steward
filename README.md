@@ -11,7 +11,7 @@ For license information, please see license.txt-->
 
 Merge duplicate records, convert Items to variants and fix bank clearance dates
 
-[![CI](https://github.com/Avunu/data_steward/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Avunu/data_steward/actions/workflows/ci.yml)
+[![CI](https://github.com/Avunu/data_steward/actions/workflows/ci.yml/badge.svg?branch=version-16-hotfix)](https://github.com/Avunu/data_steward/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Avunu/data_steward)](https://github.com/Avunu/data_steward/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](license.txt)
 [![Frappe v16](https://img.shields.io/badge/Frappe-v16-blue)](https://github.com/frappe/frappe/tree/version-16)

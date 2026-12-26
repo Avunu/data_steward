@@ -3,7 +3,7 @@ title: Develop Data Steward
 description: The dev shell, the commands and tests, CI and the release flow of the Data Steward repository, and how to add a tool.
 nav_title: Development
 order: 9
-updated: 2026-11-07
+updated: 2026-12-26
 ---
 
 This page is for people changing the app. [How it works](architecture.md) explains the code behind each tool. The managed files, the shared checks and the release flow are described once for every Avunu app in the [app standards documentation](https://docs.avunu.net/frappe-nix/docs/app-standards/); this page covers what is specific to this repository.
@@ -76,9 +76,13 @@ There are no JavaScript unit tests. `pnpm typecheck` and the oxlint and oxfmt ho
 
 ## Continuous integration and releases
 
-`.github/workflows/ci.yml` is managed by frappe-nix and runs the shared gates on every pull request, every push to `develop` and once a day: `ci / lint`, `ci / typecheck`, `ci / test` and `ci / marketplace`. `pr-policy.yml` checks a pull request's base, title and commits; pull requests go to `develop` with conventional commit titles. `nightly.yml` runs the integration suites each night and is never a required check.
+`.github/workflows/ci.yml` is managed by frappe-nix and runs the shared gates on every pull request, every push to `develop` or `version-16-hotfix` and once a day: `ci / lint`, `ci / typecheck`, `ci / test` and `ci / marketplace`. `pr-policy.yml` checks a pull request's base, title and commits; pull requests go to `develop` with conventional commit titles. `nightly.yml` runs the integration suites each night and is never a required check.
 
-`release.yml` runs release-please on `develop`. Merging its release pull request tags the version, updates `CHANGELOG.md`, `package.json` and `data_steward/__init__.py`, and moves the `version-16` branch forward; that is the branch `bench get-app` installs. Dependabot updates the dependencies in groups, and `deps.yml` relocks after a flake bump.
+`develop` follows Frappe's `develop` (17) and makes no releases. `version-16-hotfix` is the Frappe 16 line, and a merged pull request on either branch is [carried to the other](https://docs.avunu.net/frappe-nix/docs/app-standards/ports/).
+
+Send a change to `develop`, unless it only applies to Frappe 16. Fixes, features and documentation are carried over once they merge; dependency and CI changes are not. A breaking change stays on `develop`. Add the `no-port` label before merging to keep a change on one branch.
+
+`release.yml` runs release-please on `version-16-hotfix`. Merging its release pull request tags the version, updates `CHANGELOG.md`, `package.json` and `data_steward/__init__.py`, and moves the `version-16` branch forward; that is the branch `bench get-app` installs. Dependabot updates the dependencies in groups, and `deps.yml` relocks after a flake bump.
 
 ## Adding a tool
 
