@@ -33,7 +33,7 @@
 		"node": ">=24"
 	},
 	"frappe": {
-		"major": "16",
-		"branch": "version-16"
+		"major": "17",
+		"branch": "develop"
 	}
 }
