@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any, Protocol, cast
 
 import frappe
 from frappe import _
+from frappe.core.doctype.file.utils import delete_file
 from frappe.utils import now_datetime
 
 if TYPE_CHECKING:
@@ -307,14 +308,11 @@ def _remove_local(leftover: Leftover) -> None:
 		file_url = None
 	if not (_deletable_local_url(thumbnail_url) and not _url_in_use(thumbnail_url or "")):
 		thumbnail_url = None
-	if not (file_url or thumbnail_url):
-		return
 	# Frappe's own removal from the site's files, which every storage hook falls
-	# back on for a local file. Only what no row uses is set on this stand-in.
-	gone = cast("File", frappe.new_doc("File"))
-	gone.file_url = file_url
-	gone.thumbnail_url = thumbnail_url
-	gone.delete_file_from_filesystem(only_thumbnail=not file_url)
+	# back on for a local file. Only what no row uses is passed to it.
+	for url in (file_url, thumbnail_url):
+		if url:
+			delete_file(url)
 
 
 def _remove_cloud(keys: frozenset[str]) -> None:
