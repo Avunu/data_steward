@@ -31,6 +31,7 @@ from frappe.utils import now_datetime
 if TYPE_CHECKING:
 	from collections.abc import Collection
 
+	from frappe.core.doctype.file.file import File
 
 LOCAL = "local"
 CLOUD = "cloud"
