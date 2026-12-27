@@ -17,7 +17,7 @@
 		"readme": "feature",
 		"width": 2880,
 		"height": 1800,
-		"sha256": "d0745afe4395c05a7104cc5455e7ad5c4b387375b7e39a4bbc5fb863916cefd3"
+		"sha256": "596cb9f7e212b2e60852c62598f1703ac052c52bdcd4b321d9a1de67a9fd23da"
 	},
 	{
 		"name": "merge-records",
@@ -37,7 +37,7 @@
 		"readme": "hero",
 		"width": 2880,
 		"height": 1800,
-		"sha256": "9507d72de36749fa564f27383dd8a2bfdbfd8d2d3b072ad1333cb4be6a511500"
+		"sha256": "b6bb48b5546152fce6550f4731c096b30a7d9749152b9ae2f627c3310aabccfd"
 	},
 	{
 		"name": "settings",
