@@ -183,10 +183,8 @@ class Comments {
 		/** @type {PanelComment[]} */
 		let comments = [];
 		try {
-			comments = await frappe.xcall("data_steward.side_panel.get_comments", {
-				doctype,
-				name: rest.join("/"),
-			});
+			const args = { doctype, name: rest.join("/") };
+			comments = await frappe.xcall("data_steward.side_panel.get_comments", args, "GET");
 		} catch {
 			// frappe.call has shown the server's message; the document itself is still editable.
 		}
