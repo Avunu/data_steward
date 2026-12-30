@@ -117,7 +117,7 @@ The full list, and the messages the tools show, are in [docs/troubleshooting.md]
 
 - Documentation: [docs.avunu.net/data-steward/](https://docs.avunu.net/data-steward/)
 - Bug reports and questions: [GitHub issues](https://github.com/Avunu/data_steward/issues)
-- E-mail: <mail@avu.nu>
+- E-mail: <mail@avunu.net>
 
 <!-- frappe-nix:end support -->
 
