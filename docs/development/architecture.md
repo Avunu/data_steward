@@ -3,10 +3,14 @@ title: How it works
 description: How Data Steward gates each tool, and what each endpoint does on the server, from the capability check to the comment it leaves.
 nav_title: How it works
 order: 10
-updated: 2026-11-07
+updated: 2026-12-31
 ---
 
 Data Steward is one module, Data Steward, with one DocType, a desk bundle, four form scripts, a list script and nine endpoints, one of which replaces Frappe's side panel preview. It has no `doc_events`, no scheduled jobs, no server-side class overrides and no patches. Everything it changes, it changes when a user clicks a button.
+
+## Without ERPNext
+
+ERPNext is not in `required_apps`. The code that needs it runs only from the forms of its DocTypes (`doctype_js` for Item, Payment Entry and Journal Entry), and imports from `erpnext` are for type checking only (`if TYPE_CHECKING`). Keep it that way: an import of `erpnext` when a module loads would break the app on a site without it. The dev bench has ERPNext, as a sibling, because the tests use its documents.
 
 ## The capability gate
 

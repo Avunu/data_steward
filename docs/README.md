@@ -3,12 +3,12 @@ title: Data Steward
 description: Merge duplicate records, convert Items to variants and correct bank clearance dates in ERPNext, each tool off until an administrator enables it.
 nav_title: Overview
 order: 0
-updated: 2026-11-07
+updated: 2026-12-31
 ---
 
 Frappe and ERPNext make some corrections hard on purpose. A duplicate Customer cannot be folded into another from its form, an Item cannot become a variant once it exists, and the clearance date of a submitted Payment Entry or Journal Entry cannot be edited. Data Steward adds a small set of tools for the administrator who cleans up real data and does need to make those changes.
 
-Every tool is off until a System Manager enables it in **Data Steward Settings**, each one also needs a role and write permission on the document, and every change leaves a comment on the document it touched. The app also makes two changes to the desk that are not behind a setting: the side panel becomes editable, and the desk defaults to full width. Data Steward runs on Frappe v16 with ERPNext and is free software under the [MIT licence](../license.txt).
+Every tool is off until a System Manager enables it in **Data Steward Settings**, each one also needs a role and write permission on the document, and every change leaves a comment on the document it touched. The app also makes two changes to the desk that are not behind a setting: the side panel becomes editable, and the desk defaults to full width. Data Steward runs on Frappe v16, with or without ERPNext, and is free software under the [MIT licence](../license.txt).
 
 ## What you get
 
@@ -62,7 +62,7 @@ The desk uses the full width of the screen in a browser that has no width stored
 ## Requirements
 
 - A bench with Frappe v16. The app declares `frappe >=16.0.0,<17.0.0`.
-- ERPNext v16 (`erpnext >=16.0.0,<17.0.0`) on the same site. `hooks.py` lists it in `required_apps`, so install ERPNext first and Data Steward after it.
+- ERPNext v16 for Convert to Variant and the clearance tools, which work on its DocTypes. It is optional: on a site without ERPNext those tools have no form to appear on, and the merge tools and the side panel work the same.
 - A System Manager to switch the tools on, and users with the roles each tool needs: System Manager for bulk merge and file merge, Item Manager for Convert to Variant, Accounts Manager for the clearance tools.
 
 > [!NOTE]
