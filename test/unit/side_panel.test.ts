@@ -184,7 +184,7 @@ const preview = (over: Doc = {}): Preview => ({
 let panel: SidePanel;
 let answer: (saved: Preview) => void;
 /** What the server has, for a reload. */
-let stored: Preview;
+let stored: Preview | Promise<Preview>;
 let sent: { values: Doc; modified: string }[];
 const control = (fieldname: string) => {
 	const found = panel.editor.layout.fields_dict[fieldname];
@@ -331,6 +331,7 @@ describe("a save in the side panel", () => {
 			{ times: 1 },
 		);
 		await saving(() => edit("nickname", "Sammy"), preview({ first_name: "Sam", modified: "v2" }));
+		assert.equal(announced.length, 1, "it is saved all the same");
 		open_other();
 		assert.equal(control("nickname").input.value, "");
 		assert.deepEqual(panel.editor.get_changes(), {});
@@ -354,6 +355,19 @@ describe("a reload of the side panel", () => {
 		await panel.reload_doc();
 		assert.equal(control("first_name").input.value, "Alex");
 		assert.deepEqual(panel.editor.get_changes(), {});
+	});
+
+	it("does not put the old document back over one saved since", async () => {
+		edit("first_name", "Sam");
+		let arrive = (_old: Preview) => {};
+		stored = new Promise<Preview>((resolve) => (arrive = resolve));
+		const reloaded = panel.reload_doc();
+		const saved = preview({ first_name: "Sam", modified: "v2" });
+		await saving(() => {}, saved);
+		arrive(preview());
+		await reloaded;
+		assert.equal(control("first_name").input.value, "Sam");
+		assert.equal(panel.previews["Contact/C1"], saved);
 	});
 
 	it("leaves unsaved changes alone", async () => {

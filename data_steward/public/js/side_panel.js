@@ -46,6 +46,7 @@
  *   $save?: JQuery<HTMLElement>,
  *   $not_saved?: JQuery<HTMLElement>,
  *   saving?: boolean,
+ *   saves?: number,
  *   opened_on?: { route: string, path: string },
  *   __data_steward_editable?: boolean,
  * }} EditableSidePanel
@@ -320,8 +321,9 @@ class Editor {
 			return done;
 		};
 
-		// Text gets into the document when the typing pauses, and a number when its field is left. The
-		// others wait for a whole value, and what is in them before is none: half a date, a Link's search.
+		// Frappe writes text into the document when the typing pauses, and a number when its field is
+		// left. get_changes() takes them from the control until then. The other fields wait for a whole
+		// value, and what is in them before is none: half a date, a Link's search.
 		if (
 			Reflect.get(control.constructor, "trigger_change_on_input_event") ||
 			NUMERIC_FIELDTYPES.has(control.df.fieldtype)
@@ -528,20 +530,22 @@ async function save(panel) {
 		/** @type {SidePanelPreview} */
 		const preview = await frappe.xcall("data_steward.side_panel.save", { doctype, name, values, modified });
 		panel.previews[`${doctype}/${name}`] = preview;
-		// The panel may have moved on while the request ran.
-		if (panel.is_open() && panel.current?.doctype === doctype && panel.current.docname === name) {
-			// The answer has only what was sent: what was typed since goes over it, still to be saved.
-			editor.later = editor.get_changes(values);
-			try {
+		panel.saves = (panel.saves || 0) + 1;
+		try {
+			// The panel may have moved on while the request ran.
+			if (panel.is_open() && panel.current?.doctype === doctype && panel.current.docname === name) {
+				// The answer has only what was sent: what was typed since goes over it, still to be saved.
+				editor.later = editor.get_changes(values);
 				panel.show_preview(doctype, String(name), preview);
-			} finally {
-				editor.later = {}; // or the next document would get them
 			}
+		} finally {
+			// Also when the answer could not be drawn: the document is saved.
+			editor.later = {}; // or the next document would get them
+			frappe.show_alert({ message: __("Saved"), indicator: "green" });
+			// The panel saves outside any form, so nothing else on the page learns of it.
+			// Pages showing this document (e.g. a report) listen for this to refresh.
+			$(document).trigger("data_steward:saved", [{ doctype, name }]);
 		}
-		frappe.show_alert({ message: __("Saved"), indicator: "green" });
-		// The panel saves outside any form, so nothing else on the page learns of it.
-		// Pages showing this document (e.g. a report) listen for this to refresh.
-		$(document).trigger("data_steward:saved", [{ doctype, name }]);
 	} catch {
 		// frappe.call has shown the server's message; the edits stay for another try.
 	} finally {
@@ -623,14 +627,17 @@ function patch(proto) {
 	proto.reload_doc = async function () {
 		if (!this.current) return;
 		const { doctype, docname } = this.current;
+		const { saves } = this;
 		/** @type {SidePanelPreview} */
 		const preview = await frappe.xcall(
 			"frappe.desk.doc_preview.get_preview",
 			{ doctype, name: docname },
 			"GET",
 		);
+		// A save since then has the newer document, or is about to.
+		if (this.saving || this.saves !== saves) return;
 		this.previews[`${doctype}/${docname}`] = preview;
-		const shown = this.current?.doctype === doctype && this.current.docname === docname;
+		const shown = this.is_open() && this.current?.doctype === doctype && this.current.docname === docname;
 		if (shown && !current_editor(this)?.is_dirty()) this.show_preview(doctype, docname, preview);
 	};
 
