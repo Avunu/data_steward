@@ -3,7 +3,7 @@ title: Develop Data Steward
 description: The dev shell, the commands and tests, CI and the release flow of the Data Steward repository, and how to add a tool.
 nav_title: Development
 order: 9
-updated: 2026-12-26
+updated: 2026-12-31
 ---
 
 This page is for people changing the app. [How it works](architecture.md) explains the code behind each tool. The managed files, the shared checks and the release flow are described once for every Avunu app in the [app standards documentation](https://docs.avunu.net/frappe-nix/docs/app-standards/); this page covers what is specific to this repository.
@@ -26,6 +26,7 @@ Run these inside the dev shell, from the repository root.
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `prek run --all-files`                            | Runs the git hooks CI runs: ruff, oxlint, oxfmt, Frappe's `test_utils` hooks and the rest             |
 | `pnpm typecheck`                                  | Type-checks the desk scripts and the screenshot spec with TypeScript                                  |
+| `pnpm test:unit`                                  | Runs the JavaScript unit tests, with a coverage floor of 50%                                          |
 | `pnpm typecheck:py`                               | Runs ty on the Python code against the dev bench                                                      |
 | `frappe-test --reuse-site`                        | Runs the tests on the dev site, with the coverage gate                                                |
 | `frappe-shots`                                    | Rebuilds the demo site from `data_steward/demo.py` and retakes the screenshots in `docs/screenshots/` |
@@ -55,6 +56,7 @@ data_steward/
     item.js, payment_entry.js, journal_entry.js, file.js   the form scripts
     file_list.js                 the File list script: Merge Files
   tests/                         the shared test case, factories, install and demo tests
+test/unit/                       JavaScript unit tests of the desk scripts
 types/                           DocType types and the app's desk globals, for pnpm typecheck
 marketplace/                     the marketplace listing and the screenshot spec
 ```
@@ -72,7 +74,7 @@ bench --site <TEST_SITE> set-config allow_tests true
 bench --site <TEST_SITE> run-tests --app data_steward
 ```
 
-There are no JavaScript unit tests. `pnpm typecheck` and the oxlint and oxfmt hooks are the front-end gates.
+The JavaScript unit tests are in `test/unit/` and run with `pnpm test:unit`, on Node's own test runner with happy-dom as the page. They load the real desk script and put small stand-ins in place of Frappe's classes. The rest of the front end is checked by `pnpm typecheck` and the oxlint and oxfmt hooks.
 
 ## Continuous integration and releases
 
