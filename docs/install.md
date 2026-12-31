@@ -1,16 +1,16 @@
 ---
 title: Install and upgrade
-description: Install Data Steward on a Frappe v16 bench with ERPNext, see what the install sets up, upgrade it, move over from Jailbreak and uninstall it.
+description: Install Data Steward on a Frappe v16 bench, with or without ERPNext, see what the install sets up, upgrade it, move over from Jailbreak and uninstall it.
 nav_title: Install
 order: 1
-updated: 2026-11-07
+updated: 2026-12-31
 ---
 
 Data Steward installs like any Frappe app. It has no build step of its own beyond Frappe's asset build, no patches, and nothing to configure before the first use: every tool stays off until you enable it.
 
 ## Before you start
 
-- A bench with Frappe v16 and a site that already has ERPNext v16 installed.
+- A bench with Frappe v16. ERPNext v16 is optional: only [Convert to Variant](convert-to-variant.md) and the [clearance tools](clearance-dates.md) need it.
 - A System Manager login on the site, to enable the tools afterwards.
 - A recent backup, or a copy of the site to try corrections on first. A merge cannot be undone, and the other tools change submitted documents.
 

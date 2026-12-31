@@ -55,10 +55,6 @@ The side panel and the full-width default are the two parts of the app that are 
 | ------ | ------------ |
 | v16    | `version-16` |
 
-| Requires                                     | Version            |
-| -------------------------------------------- | ------------------ |
-| [erpnext](https://github.com/frappe/erpnext) | `>=16.0.0,<17.0.0` |
-
 <!-- frappe-nix:end compatibility -->
 
 <!-- frappe-nix:begin installation -->
@@ -72,7 +68,7 @@ bench --site <site> install-app data_steward
 
 <!-- frappe-nix:end installation -->
 
-Data Steward needs ERPNext on the same site.
+ERPNext is optional. Convert to Variant and the clearance date tools work on its DocTypes, so they only appear on a site that has it; the merge tools and the side panel need Frappe alone.
 
 ## Configuration
 
