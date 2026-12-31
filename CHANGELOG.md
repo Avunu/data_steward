@@ -1,5 +1,15 @@
 # Changelog
 
+## [16.4.2](https://github.com/Avunu/data_steward/compare/v16.4.1...v16.4.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml ([372fc90](https://github.com/Avunu/data_steward/commit/372fc906e72714d61b8ded9429a806795defd9d5))
+* **deps:** bump Avunu/site-docs/.github/workflows/check-docs.yml from 0.6.0 to 0.7.0 in the actions group ([#145](https://github.com/Avunu/data_steward/issues/145)) ([372fc90](https://github.com/Avunu/data_steward/commit/372fc906e72714d61b8ded9429a806795defd9d5))
+* **side-panel:** load comments with GET ([#157](https://github.com/Avunu/data_steward/issues/157)) ([7b18ca1](https://github.com/Avunu/data_steward/commit/7b18ca1ec6e56721e9a7d238141686a5ad69ea82))
+* **side-panel:** load comments with GET ([#159](https://github.com/Avunu/data_steward/issues/159)) ([7b18ca1](https://github.com/Avunu/data_steward/commit/7b18ca1ec6e56721e9a7d238141686a5ad69ea82))
+
 ## [16.4.1](https://github.com/Avunu/data_steward/compare/v16.4.0...v16.4.1) (2026-12-26)
 
 
