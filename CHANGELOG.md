@@ -1,5 +1,13 @@
 # Changelog
 
+## [16.5.0](https://github.com/Avunu/data_steward/compare/v16.4.2...v16.5.0) (2027-01-01)
+
+
+### Features
+
+* run without ERPNext, and open the side panel to other apps ([#161](https://github.com/Avunu/data_steward/issues/161)) ([04af4c9](https://github.com/Avunu/data_steward/commit/04af4c93fa8955eb85b137b3efebc6b776f03c13))
+* run without ERPNext, and open the side panel to other apps ([#163](https://github.com/Avunu/data_steward/issues/163)) ([04af4c9](https://github.com/Avunu/data_steward/commit/04af4c93fa8955eb85b137b3efebc6b776f03c13))
+
 ## [16.4.2](https://github.com/Avunu/data_steward/compare/v16.4.1...v16.4.2) (2026-12-31)
 
 
