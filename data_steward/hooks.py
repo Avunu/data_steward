@@ -20,7 +20,8 @@ add_to_apps_screen = [
 	}
 ]
 
-required_apps = ["erpnext"]
+# ERPNext is optional: without its DocTypes the Item and clearance tools have no form to show on.
+required_apps = []
 
 app_include_js = "data_steward.bundle.js"
 

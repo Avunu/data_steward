@@ -3,10 +3,14 @@ title: How it works
 description: How Data Steward gates each tool, and what each endpoint does on the server, from the capability check to the comment it leaves.
 nav_title: How it works
 order: 10
-updated: 2026-11-07
+updated: 2026-12-31
 ---
 
 Data Steward is one module, Data Steward, with one DocType, a desk bundle, four form scripts, a list script and nine endpoints, one of which replaces Frappe's side panel preview. It has no `doc_events`, no scheduled jobs, no server-side class overrides and no patches. Everything it changes, it changes when a user clicks a button.
+
+## Without ERPNext
+
+ERPNext is not in `required_apps`. The code that needs it runs only from the forms of its DocTypes (`doctype_js` for Item, Payment Entry and Journal Entry), and imports from `erpnext` are for type checking only (`if TYPE_CHECKING`). Keep it that way: an import of `erpnext` when a module loads would break the app on a site without it. The dev bench has ERPNext, as a sibling, because the tests use its documents.
 
 ## The capability gate
 
@@ -87,7 +91,17 @@ Frappe's side panel (`frappe/public/js/frappe/ui/side_panel.js`, Frappe 16.50+) 
 
 **Dirty state.** Each control's `set_model_value` is wrapped to note the fieldname and refresh dependencies. `get_changes()` compares those fields with the loaded document (a cleared field matches a null one, numbers compare as numbers), so a Select that corrects its own value while it renders does not count as a change unless the value really differs.
 
-**Saving.** `save()` blurs the focused input, waits as `frappe.app.trigger_primary_action` does and then for the Link checks that blur started, and posts the changed fields with the copy's `modified` to `data_steward.side_panel.save`. That endpoint refuses any key that is not a plain meta field (standard fields such as `docstatus` are not meta fields; tables and layout fields are `no_value_fields`), updates the document, sets `modified` to the copy's so `check_if_latest` refuses a stale copy as it does for the form, and saves it. It returns the new preview, which replaces the cached one.
+**Saving.** `save()` blurs the focused input, waits as `frappe.app.trigger_primary_action` does and then for the Link checks that blur started, and posts the changed fields with the copy's `modified` to `data_steward.side_panel.save`. That endpoint refuses any key that is not a plain meta field (standard fields such as `docstatus` are not meta fields; tables and layout fields are `no_value_fields`), updates the document, sets `modified` to the copy's so `check_if_latest` refuses a stale copy as it does for the form, and saves it. It returns the new preview, which replaces the cached one. Fields that changed while the request ran are compared with what was sent (`get_changes(sent)`) and put over the new document before it is drawn, as unsaved changes. That includes what is still being typed. Frappe writes text into the document only when the typing pauses, and a number when its field is left, so until then `get_changes` takes the value from the control.
+
+**For other scripts.** The panel saves outside any form, so nothing else on the page learns of it. After a save, `data_steward:saved` is triggered on `document`, with the document it was:
+
+```js
+$(document).on("data_steward:saved", (_event, { doctype, name }) => {
+	// refresh what shows this document
+});
+```
+
+A script that draws in the panel itself, for example in a Vue Component field, has two methods on the panel (`frappe.ui.get_side_panel()`): `save_changes()` does what **Save** does, and `reload_doc()` shows the open document as it is now, unless it has unsaved changes or was saved in the meantime.
 
 **Comments.** Each editor ends with a `Comments` block: the form footer needs a frm, so it is rebuilt from the pieces that do not. The `Comment` control is the box, `frappe.desk.form.utils.add_comment` (which checks read permission) stores a comment, and the list comes from `data_steward.side_panel.get_comments` (GET, read permission), rendered with Frappe's `timeline_message_box` template inside the form's timeline markup. The list reloads whenever the editor loads a document and after a comment is added; a response for a document the panel has moved off is dropped. Comments are not part of the dirty state.
 

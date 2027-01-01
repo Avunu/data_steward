@@ -50,6 +50,24 @@ declare global {
 
 	// app-owned: set by data_steward.js, which the desk bundle loads before every doctype script
 	var data_steward: DataStewardDesk;
+
+	/**
+	 * The fields of ERPNext's DocTypes that the form scripts read. ERPNext is optional, so the
+	 * generated `types/doctypes.d.ts` has only this app's own DocTypes.
+	 */
+	interface FrappeDocTypes {
+		Item: {
+			item_name?: string | null;
+			attributes: FrappeChildRow<"Item Variant Attribute">[];
+		};
+		"Item Attribute": {
+			attribute_name?: string | null;
+			item_attribute_values: FrappeChildRow<"Item Attribute Value">[];
+		};
+		"Item Attribute Value": { parenttype: "Item Attribute"; attribute_value?: string | null };
+		"Item Variant Attribute": { parenttype: "Item"; attribute?: string | null };
+		"Payment Entry": { clearance_date?: string | null; reference_date?: string | null };
+	}
 }
 
 /** `frappe.ui.merge_records`, set up by `public/js/merge_records.js` in the desk bundle. */
