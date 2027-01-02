@@ -39,11 +39,14 @@
  * frappe.ui.SidePanel with the members this file adds.
  * @typedef {SidePanel & {
  *   update_editing_state(): void,
+ *   save_changes(): Promise<void>,
+ *   reload_doc(): Promise<void>,
  *   editor?: Editor,
  *   editors?: Record<string, Editor>,
  *   $save?: JQuery<HTMLElement>,
  *   $not_saved?: JQuery<HTMLElement>,
  *   saving?: boolean,
+ *   saves?: number,
  *   opened_on?: { route: string, path: string },
  *   __data_steward_editable?: boolean,
  * }} EditableSidePanel
@@ -183,10 +186,8 @@ class Comments {
 		/** @type {PanelComment[]} */
 		let comments = [];
 		try {
-			comments = await frappe.xcall("data_steward.side_panel.get_comments", {
-				doctype,
-				name: rest.join("/"),
-			});
+			const args = { doctype, name: rest.join("/") };
+			comments = await frappe.xcall("data_steward.side_panel.get_comments", args, "GET");
 		} catch {
 			// frappe.call has shown the server's message; the document itself is still editable.
 		}
@@ -257,6 +258,16 @@ class Editor {
 		this.perm = [];
 		/** Fieldnames written since the document was loaded; get_changes() keeps the ones that differ. */
 		this.changed = new Set();
+		/**
+		 * The control with text that is not in the document yet.
+		 * @type {BaseControl | null}
+		 */
+		this.typing = null;
+		/**
+		 * Values that `load` puts over the document's own, as unsaved changes.
+		 * @type {Record<string, unknown>}
+		 */
+		this.later = {};
 
 		this.$wrapper = $('<div class="side-panel-doc"></div>').appendTo(panel.$body);
 		this.layout = new frappe.ui.form.Layout({
@@ -304,10 +315,23 @@ class Editor {
 		control.set_model_value = (value) => {
 			const done = set_model_value(value);
 			this.changed.add(control.df.fieldname);
+			if (this.typing === control) this.typing = null;
 			this.layout.refresh_dependency();
 			this.panel.update_editing_state();
 			return done;
 		};
+
+		// Frappe writes text into the document when the typing pauses, and a number when its field is
+		// left. get_changes() takes them from the control until then. The other fields wait for a whole
+		// value, and what is in them before is none: half a date, a Link's search.
+		if (
+			Reflect.get(control.constructor, "trigger_change_on_input_event") ||
+			NUMERIC_FIELDTYPES.has(control.df.fieldtype)
+		) {
+			control.$wrapper.on("input", () => {
+				this.typing = control;
+			});
+		}
 
 		if (control.df.fieldtype === "Link" || control.df.fieldtype === "Dynamic Link") {
 			// Link refreshes the fetched fields through this.frm, which is not there; the layout's
@@ -358,8 +382,9 @@ class Editor {
 	 */
 	load(preview, doc) {
 		this.preview = preview;
-		this.doc = doc;
-		this.changed.clear();
+		this.doc = Object.assign(doc, this.later);
+		this.discard();
+		for (const fieldname of Object.keys(this.later)) this.changed.add(fieldname);
 
 		const writable = workflow_allows_edit(this.doctype, doc)
 			? (preview.write_permlevels || []).map((permlevel) => cint(permlevel))
@@ -378,15 +403,24 @@ class Editor {
 		this.comments.load(this.doctype, String(doc.name));
 	}
 
-	/** The fields that differ from the loaded document, by fieldname. */
-	get_changes() {
+	/**
+	 * The fields that differ from the loaded document, by fieldname.
+	 * @param {Record<string, unknown>} [sent] values on their way to the server: with them, the fields
+	 * that were changed since
+	 */
+	get_changes(sent = {}) {
 		/** @type {Record<string, unknown>} */
 		const values = {};
 		if (!this.preview) return values;
-		for (const fieldname of this.changed) {
+		/** @type {Record<string, unknown>} */
+		const before = { ...this.preview.doc, ...sent };
+		/** @type {Record<string, unknown>} */
+		const now = {};
+		for (const fieldname of this.changed) now[fieldname] = this.doc[fieldname];
+		if (this.typing) now[this.typing.df.fieldname] = this.typing.get_value();
+		for (const [fieldname, value] of Object.entries(now)) {
 			const fieldtype = this.layout.fields_dict[fieldname]?.df?.fieldtype;
-			const value = this.doc[fieldname];
-			if (!same_value(fieldtype, value, this.preview.doc[fieldname])) values[fieldname] = value ?? null;
+			if (!same_value(fieldtype, value, before[fieldname])) values[fieldname] = value ?? null;
 		}
 		return values;
 	}
@@ -397,6 +431,7 @@ class Editor {
 
 	discard() {
 		this.changed.clear();
+		this.typing = null;
 	}
 }
 
@@ -495,11 +530,22 @@ async function save(panel) {
 		/** @type {SidePanelPreview} */
 		const preview = await frappe.xcall("data_steward.side_panel.save", { doctype, name, values, modified });
 		panel.previews[`${doctype}/${name}`] = preview;
-		// The panel may have moved on while the request ran.
-		if (panel.is_open() && panel.current?.doctype === doctype && panel.current.docname === name) {
-			panel.show_preview(doctype, String(name), preview);
+		panel.saves = (panel.saves || 0) + 1;
+		try {
+			// The panel may have moved on while the request ran.
+			if (panel.is_open() && panel.current?.doctype === doctype && panel.current.docname === name) {
+				// The answer has only what was sent: what was typed since goes over it, still to be saved.
+				editor.later = editor.get_changes(values);
+				panel.show_preview(doctype, String(name), preview);
+			}
+		} finally {
+			// Also when the answer could not be drawn: the document is saved.
+			editor.later = {}; // or the next document would get them
+			frappe.show_alert({ message: __("Saved"), indicator: "green" });
+			// The panel saves outside any form, so nothing else on the page learns of it.
+			// Pages showing this document (e.g. a report) listen for this to refresh.
+			$(document).trigger("data_steward:saved", [{ doctype, name }]);
 		}
-		frappe.show_alert({ message: __("Saved"), indicator: "green" });
 	} catch {
 		// frappe.call has shown the server's message; the edits stay for another try.
 	} finally {
@@ -570,6 +616,29 @@ function patch(proto) {
 		this.editor = editor;
 		editor.load(preview, doc);
 		this.update_editing_state();
+	};
+
+	// For scripts of other apps that draw in the panel, as a Vue Component field does.
+	proto.save_changes = function () {
+		return save(this);
+	};
+
+	// Shows the open document as it is now, in place: render() would draw the skeleton first.
+	proto.reload_doc = async function () {
+		if (!this.current) return;
+		const { doctype, docname } = this.current;
+		const { saves } = this;
+		/** @type {SidePanelPreview} */
+		const preview = await frappe.xcall(
+			"frappe.desk.doc_preview.get_preview",
+			{ doctype, name: docname },
+			"GET",
+		);
+		// A save since then has the newer document, or is about to.
+		if (this.saving || this.saves !== saves) return;
+		this.previews[`${doctype}/${docname}`] = preview;
+		const shown = this.is_open() && this.current?.doctype === doctype && this.current.docname === docname;
+		if (shown && !current_editor(this)?.is_dirty()) this.show_preview(doctype, docname, preview);
 	};
 
 	proto.open = function (doctype, docname, opts) {
