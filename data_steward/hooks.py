@@ -5,7 +5,7 @@ app_name = "data_steward"
 app_title = "Data Steward"
 app_publisher = "Avunu LLC"
 app_description = "Merge duplicate records, convert Items to variants and fix bank clearance dates"
-app_email = "mail@avu.nu"
+app_email = "mail@avunu.net"
 app_license = "MIT"
 
 # Frappe's About dialog takes the logo from here. not_listed keeps the app off the apps screen.
